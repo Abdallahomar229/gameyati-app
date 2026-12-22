@@ -71,7 +71,7 @@ struct GroupView: View {
                 Text("الدور \(round + 1) من \(group.rounds)").font(.plex(.medium, 15)).foregroundStyle(.white.opacity(0.8))
                 Text(group.holderNames(round)).font(.plex(.bold, 24)).foregroundStyle(.white).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
                 Text(money(group.pot, group.currency)).font(.plex(.semibold, 19)).foregroundStyle(Tone.gold)
-                Text("\(dayText(group.date(round)))، \(whenText(group.days(until: round)))").font(.plex(.regular, 14)).foregroundStyle(.white.opacity(0.8))
+                Text("يوم \(dayText(group.date(round))) (\(whenText(group.days(until: round))))").font(.plex(.regular, 14)).foregroundStyle(.white.opacity(0.8))
             }
         }
         .padding(18)
@@ -92,7 +92,7 @@ struct GroupView: View {
                 Feel.done()
                 withAnimation { group.paidOut[round] = done == nil ? Date() : nil }
             } label: {
-                Label(done == nil ? "سجّل أن \(group.holderNames(round)) قبض" : "قبض يوم \(dayText(done!))، اضغط للتراجع",
+                Label(done == nil ? "سجّل تسليم القبض" : "سُلّم يوم \(dayText(done!)). اضغط للتراجع",
                       systemImage: done == nil ? "hand.thumbsup" : "checkmark.seal.fill").lineLimit(1).minimumScaleFactor(0.7)
             }
             .buttonStyle(MainButton(plain: true))

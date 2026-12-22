@@ -20,7 +20,7 @@ enum DebugShots {
         g.payments[1]?[g.members[7].id] = nil
         for m in g.members.prefix(5) { g.payments[2, default: [:]][m.id] = Payment(amount: g.due(m), at: Date()) }
         g.payments[2]?[g.members[5].id] = Payment(amount: 800, at: Date())
-        var j = Jamiya(id: work, role: .member, name: "جمعية الشغل", amount: 1500)
+        var j = Jamiya(id: work, role: .member, name: "جمعية العمل", amount: 1500)
         j.joinedRounds = 12; j.myTurn = 7; j.organizer = "أستاذ سامي"
         j.start = cal.date(byAdding: .month, value: -4, to: cal.date(byAdding: .day, value: 6, to: Date())!)!
         for i in 0..<4 { j.myPayments[i] = Date() }

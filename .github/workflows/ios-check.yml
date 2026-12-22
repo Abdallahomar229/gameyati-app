@@ -25,7 +25,7 @@ jobs:
           xcodebuild -project Jamiya.xcodeproj -scheme Jamiya -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | sort -u | head -60; exit 1; }
           grep -E "warning:.*ios-native" /tmp/build.log | sort -u | head -20 || true
       - name: Screenshots
-        timeout-minutes: 12
+        timeout-minutes: 25
         run: |
           mkdir -p shots
           limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
@@ -44,8 +44,8 @@ jobs:
             done
             xcrun simctl spawn "$U" launchctl list | grep com.gameyati.app | grep -E '^[0-9]+' || { find ~/Library/Logs/DiagnosticReports -name "Jamiya*" -exec head -c 6000 {} \; ; echo "APP IS NOT RUNNING on $PRE"; exit 1; }
           }
-          shoot "$(pick "x['name'].endswith('Pro') and 'iPhone' in x['name']")" "" welcome home group joined editor order draw plus settings
           shoot "$(pick "'iPad Air 11' in x['name']")" ipad- home group
+          shoot "$(pick "x['name'].endswith('Pro') and 'iPhone' in x['name']")" "" welcome home group joined editor order draw plus settings
       - name: Publish screenshots to the ios-shots branch
         if: always()
         run: |

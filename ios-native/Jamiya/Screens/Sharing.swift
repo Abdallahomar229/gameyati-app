@@ -35,7 +35,7 @@ struct ScheduleCard: View {
                         .frame(width: 36, height: 36).background(group.paidOut[i] == nil ? Tone.tint : Tone.gold, in: Circle())
                     Text(group.holderNames(i)).font(.custom("IBMPlexSansArabic-SemiBold", fixedSize: 19)).foregroundStyle(Tone.ink)
                     Spacer()
-                    Text(group.paidOut[i] == nil ? dayText(group.date(i), year: true) : "قبض").font(.custom("IBMPlexSansArabic-Medium", fixedSize: 16)).foregroundStyle(group.paidOut[i] == nil ? Tone.soft : Tone.green)
+                    Text(group.paidOut[i] == nil ? dayText(group.date(i), year: true) : "تم القبض").font(.custom("IBMPlexSansArabic-Medium", fixedSize: 16)).foregroundStyle(group.paidOut[i] == nil ? Tone.soft : Tone.green)
                 }
                 .padding(.horizontal, 22).frame(height: 54)
                 .background(i % 2 == 0 ? Color.white : Tone.paper)
