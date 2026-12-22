@@ -1,0 +1,38 @@
+# «جمعيتي» — iPhone app, fully native (SwiftUI). Generate the project with: xcodegen generate
+name: Jamiya
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
+    from: "12.0.0"
+options:
+  bundleIdPrefix: com.gameyati
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ar
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  Jamiya:
+    type: application
+    platform: iOS
+    dependencies:
+      - package: GoogleMobileAds
+    sources:
+      - path: Jamiya
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gameyati.app
+        PRODUCT_NAME: Jamiya
+        ADMOB_APP_ID: ca-app-pub-8280843414056217~8530118243
+        ADMOB_INTERSTITIAL: ca-app-pub-8280843414056217/4499161867
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Jamiya/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Manual
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO

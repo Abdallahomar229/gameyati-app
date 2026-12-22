@@ -1,0 +1,53 @@
+name: iOS check (Jamiya)
+
+on:
+  push:
+    branches: [ios-native]
+    paths: [ios-native/**, .github/workflows/ios-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)/Contents/Developer" || true
+          xcodebuild -version
+          command -v xcodegen >/dev/null || brew install -q xcodegen
+          cd ios-native && xcodegen generate -q
+          set -o pipefail
+          xcodebuild -project Jamiya.xcodeproj -scheme Jamiya -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | sort -u | head -60; exit 1; }
+          grep -E "warning:.*ios-native" /tmp/build.log | sort -u | head -20 || true
+      - name: Screenshots
+        run: |
+          mkdir -p shots
+          xcrun simctl list devices available | grep -E "iOS|iPhone" | head -20
+          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];p=[x for r in sorted(d) if 'iOS' in r for x in d[r]];n=[x for x in p if $1];print(n[-1]['udid'])"; }
+          shoot() {
+            U=$1; PRE=$2; shift 2
+            xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b >/dev/null
+            xcrun simctl status_bar "$U" override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3
+            xcrun simctl install "$U" /tmp/dd/Build/Products/Debug-iphonesimulator/Jamiya.app
+            for s in "$@"; do
+              xcrun simctl terminate "$U" com.gameyati.app 2>/dev/null || true
+              xcrun simctl launch "$U" com.gameyati.app -shot $s -AppleLanguages "(ar)" >/dev/null
+              if [ $s = draw ]; then sleep 9; else sleep 5; fi
+              xcrun simctl io "$U" screenshot shots/$PRE$s.png >/dev/null 2>&1
+            done
+            xcrun simctl spawn "$U" launchctl list | grep com.gameyati.app | grep -E '^[0-9]+' || { echo "APP IS NOT RUNNING on $PRE"; exit 1; }
+          }
+          shoot "$(pick "x['name'].endswith('Pro') and 'iPhone' in x['name']")" "" welcome home group joined editor order draw plus settings
+          shoot "$(pick "'iPad Air 11' in x['name']")" ipad- home group
+      - name: Publish screenshots to the ios-shots branch
+        if: always()
+        run: |
+          cd shots && git init -q -b ios-shots
+          git config user.name jamiya-ci && git config user.email jamiya-ci@users.noreply.github.com
+          git add -A && git commit -q -m "shots ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ios-shots
