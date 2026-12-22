@@ -9,6 +9,7 @@ enum DebugShots {
 
     static func seed() {
         guard !name.isEmpty else { return }
+        UserDefaults.standard.set(name == "lock", forKey: "locked")
         let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("groups.json")
         guard name != "welcome" else { try? FileManager.default.removeItem(at: file); return }
         let cal = Calendar.current

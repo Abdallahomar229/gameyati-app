@@ -94,6 +94,7 @@ struct SettingsView: View {
     @EnvironmentObject private var vault: Vault
     @Environment(\.dismiss) private var dismiss
     @State private var ask = false
+    @State private var noPasscode = false
 
     var body: some View {
         NavigationStack {
@@ -105,7 +106,9 @@ struct SettingsView: View {
                     }
                 } footer: { Text("التنبيهات تعمل على جهازك دون إنترنت.").font(.plex(.regular, 14)) }
                 Section {
-                    Toggle("قفل التطبيق ببصمة الوجه أو الرمز", isOn: $vault.locked)
+                    Toggle("قفل التطبيق ببصمة الوجه أو الرمز", isOn: Binding(get: { vault.locked }, set: { on in
+                        if on && !DeviceLock.available { noPasscode = true } else { vault.locked = on }
+                    }))
                 }
                 Section {
                     NavigationLink("سياسة الخصوصية") { PrivacyView() }
@@ -124,6 +127,9 @@ struct SettingsView: View {
                 Button("حذف", role: .destructive) { vault.groups = [] }
                 Button("إلغاء", role: .cancel) {}
             } message: { Text("لا يمكن التراجع. مشترياتك لا تتأثر.") }
+            .alert("فعّل رمز المرور على هاتفك أولًا", isPresented: $noPasscode) {
+                Button("حسنًا", role: .cancel) {}
+            } message: { Text("يستخدم القفل بصمة الوجه أو رمز مرور الهاتف نفسه.") }
         }
     }
 }

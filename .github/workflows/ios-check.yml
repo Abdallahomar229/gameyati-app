@@ -46,7 +46,7 @@ jobs:
             xcrun simctl shutdown "$U"   # two booted simulators starve the runner
           }
           shoot "$(pick "'iPad Air 11' in x['name']")" ipad- home group
-          shoot "$(pick "x['name'].endswith('Pro Max')")" "" welcome home group joined editor order draw plus settings
+          shoot "$(pick "x['name'].endswith('Pro Max')")" "" welcome home group joined editor order draw plus settings lock
       - name: Publish screenshots to the ios-shots branch
         if: always()
         run: |
